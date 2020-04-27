@@ -64,9 +64,13 @@ void set_banks()
          bank3 = RAM_BASE_M + (bank & temp.ram_mask) * PAGE;
 
 /*
-         // обработка памяти gmx (конфликтует со стандартным profrom)
-         // нужно сделать флаг записи в порт 7EFD, и если была хоть одна запись
-         // то обрабатывать rom по стандарту gmx
+         // РѕР±СЂР°Р±РѕС‚РєР° РїР°РјСЏС‚Рё gmx (РєРѕРЅС„Р»РёРєС‚СѓРµС‚ СЃРѕ СЃС‚Р°РЅРґР°СЂС‚РЅС‹Рј profrom)
+         // РЅСѓР¶РЅРѕ СЃРґРµР»Р°С‚СЊ С„Р»Р°Рі Р·Р°РїРёСЃРё РІ РїРѕСЂС‚ 7EFD, Рё РµСЃР»Рё Р±С‹Р»Р° С…РѕС‚СЊ РѕРґРЅР° Р·Р°РїРёСЃСЊ
+         // С‚Рѕ РѕР±СЂР°Р±Р°С‚С‹РІР°С‚СЊ rom РїРѕ СЃС‚Р°РЅРґР°СЂС‚Сѓ gmx
+	 //
+	 // The GMX way of handling memory (conflicts with the standard profrom)
+	 // we need to set a flag when 7EFD has been written to, and if there's been at least one write,
+	 // then address the ROM by the GMX standard.
          comp.profrom_bank = ((comp.p7EFD >> 4) & 3) & temp.profrom_mask;
          {
              unsigned char *base = ROM_BASE_M + (comp.profrom_bank * 64*1024);
@@ -77,7 +81,7 @@ void set_banks()
          }
 */
 
-         // Доработка из книжки gmx (включение портов dos из ОЗУ, сделано немного не так как в реальной схеме)
+         // РґРѕСЂР°Р±РѕС‚РєР° РёР· РєРЅРёР¶РєРё gmx (РІРєР»СЋС‡РµРЅРёРµ РїРѕСЂС‚РѕРІ dos РёР· РћР—РЈ, СЃРґРµР»Р°РЅРѕ РЅРµРјРЅРѕРіРѕ РЅРµ С‚Р°Рє РєР°Рє РІ СЂРµР°Р»СЊРЅРѕР№ СЃС…РµРјРµ)
          if(comp.p1FFD & 4)
              comp.flags |= CF_TRDOS;
          if(comp.p1FFD & 2)
@@ -410,7 +414,7 @@ unsigned char cmos_read()
    if ((1 << reg) & ((1<<0)|(1<<2)|(1<<4)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<12)))
    {
       unsigned long long tsc = rdtsc();
-      // [vv] Часы читаются не чаще двух раз в секунду
+      // [vv] Р§Р°СЃС‹ С‡РёС‚Р°СЋС‚СЃСЏ РЅРµ С‡Р°С‰Рµ РґРІСѓС… СЂР°Р· РІ СЃРµРєСѓРЅРґСѓ
       if ((tsc-last_tsc) >= 25 * temp.ticks_frame)
       {
           GetLocalTime(&st);
